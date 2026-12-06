@@ -1,0 +1,67 @@
+:root {
+  --obsidian: #080808;
+  --ivory: #f5f2eb;
+  --champagne: #e5c76b;
+  --graphite: #141417;
+
+  --light-surface: var(--ivory);
+  --light-text: var(--graphite);
+  --light-muted: #54504a;
+  --light-accent: #624814;
+  --light-border: #cdc4b4;
+
+  --dark-surface: var(--obsidian);
+  --dark-text: var(--ivory);
+  --dark-muted: #bdb7ab;
+  --dark-accent: var(--champagne);
+  --dark-border: #353238;
+
+  color-scheme: light dark;
+  --color-surface: light-dark(var(--light-surface), var(--dark-surface));
+  --color-panel: light-dark(#fff, var(--graphite));
+  --on-accent: light-dark(var(--ivory), var(--obsidian));
+  --color-text: light-dark(var(--light-text), var(--dark-text));
+  --color-muted: light-dark(var(--light-muted), var(--dark-muted));
+  --color-accent: light-dark(var(--light-accent), var(--dark-accent));
+  --color-border: light-dark(var(--light-border), var(--dark-border));
+
+  --type-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --type-display: "Cormorant Garamond", Georgia, serif;
+  --size-body: 1rem;
+  --size-display: clamp(2rem, 5vw, 3.5rem);
+  --leading-body: 1.6;
+  --leading-display: 1.2;
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --container-width: 80rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+
+  --motion-fast: 150ms;
+  --motion-standard: 300ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+:root[lang="kn"] {
+  --type-body: "Noto Sans Kannada", "Tunga", system-ui, sans-serif;
+  --type-display: "Noto Serif Kannada", "Noto Sans Kannada", serif;
+  --leading-display: 1.45;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-standard: 0ms;
+  }
+}

@@ -1,0 +1,77 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import { messages } from '../i18n/messages';
+import { locales, pageUrl, type Locale, type PageId } from '../i18n/routes';
+import '../styles/global.css';
+
+interface Props {
+  locale: Locale;
+  page: PageId;
+  title: string;
+  description: string;
+}
+
+const { locale, page, title, description } = Astro.props;
+const site = Astro.site;
+const canonical = site && new URL(pageUrl(locale, page), site);
+const siteName = 'MONISH MS';
+const documentTitle = locale === 'kn' && (page === 'verixa' || page === 'docmint')
+  ? title + ' · ಕನ್ನಡ'
+  : title;
+const shareImage = site && new URL('/sculpture.webp', site);
+const person = canonical && page === 'home' ? JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person', name: siteName, url: canonical.href,
+  jobTitle: messages[locale].role,
+}).replaceAll('<', '\\u003c') : undefined;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{documentTitle}</title>
+    <link rel="icon" type="image/png" href="/obsidian-icon.png" />
+    <meta name="description" content={description} />
+    {!site && <meta name="robots" content="noindex, nofollow" />}
+    {canonical && (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={siteName} />
+        <meta property="og:title" content={documentTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:image" content={shareImage} />
+        <meta property="og:locale" content={locale === 'en' ? 'en_IN' : 'kn_IN'} />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content={documentTitle} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={shareImage} />
+      </>
+    )}
+    {person && <script type="application/ld+json" is:inline set:html={person} />}
+    {site && locales.map((language) => (
+      <link rel="alternate" hreflang={language} href={new URL(pageUrl(language, page), site)} />
+    ))}
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('mg-theme');
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch {
+        // CSS follows the device preference when storage is unavailable.
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{messages[locale].skip}</a>
+    <SiteHeader {locale} {page} />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="footer" />
+  </body>
+</html>

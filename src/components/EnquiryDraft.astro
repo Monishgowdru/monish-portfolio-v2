@@ -1,0 +1,82 @@
+---
+import ContactLink from './ContactLink.astro';
+import { enquiryEmail } from '../data/contact';
+import { partnerCopy } from '../i18n/partner';
+import type { Locale } from '../i18n/routes';
+import { revision } from '../i18n/revision';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const copy = revision[locale];
+const partner = partnerCopy[locale];
+const en = locale === 'en';
+const groups = [{ index: 3, values: copy.categories }, { index: 5, values: copy.budgets }, { index: 6, values: copy.timelines }];
+---
+<div class="enquiry-draft">
+  <p>{partner.paidOnly}</p>
+  <p class="enquiry-contact"><ContactLink {locale} /></p>
+  <p class="draft-note">{partner.sendHelp}</p>
+  <form method="dialog" data-draft hidden>
+    <div class="draft-grid">
+      <label>{copy.fields[0]}<input name={copy.fields[0]} autocomplete="name" maxlength="100" required /></label>
+      <label>{copy.fields[1]}<input name={copy.fields[1]} autocomplete="organization" maxlength="120" /></label>
+      <label>{copy.fields[2]}<input name={copy.fields[2]} type="email" autocomplete="email" maxlength="254" required /></label>
+      {groups.map(({ index, values }) => (
+        <label>{copy.fields[index]}<select name={copy.fields[index]} required>
+          <option value="">{copy.choose}</option>
+          {values.map(value => <option value={value}>{value}</option>)}
+        </select></label>
+      ))}
+      <label class="draft-span">{copy.fields[4]}<textarea name={copy.fields[4]} rows="4" maxlength="2000" required></textarea></label>
+    </div>
+    <p class="draft-note">{copy.privacy}</p>
+    <button type="submit" class="action action-primary">{en ? 'Prepare email draft' : 'ಇಮೇಲ್ ಕರಡು ಸಿದ್ಧಪಡಿಸಿ'} <span aria-hidden="true">↗</span></button>
+  </form>
+  <div data-draft-output data-subject={partner.draftSubject} hidden>
+    <label>{en ? 'Email draft' : 'ಇಮೇಲ್ ಕರಡು'}<textarea readonly rows="8"></textarea></label>
+    <a class="action action-primary" data-mailto href={'mailto:' + enquiryEmail}>{copy.draft}</a>
+    <button type="button" class="action action-secondary" data-copy data-success={en ? 'Draft copied.' : 'ಕರಡು ನಕಲಿಸಲಾಗಿದೆ.'}
+      data-manual={en ? 'Draft selected. Copy it using your device.' : 'ಕರಡನ್ನು ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ. ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ನಕಲಿಸಿ.'}>
+      {en ? 'Copy draft' : 'ಕರಡು ನಕಲಿಸಿ'}
+    </button>
+    <p role="status"></p>
+  </div>
+</div>
+
+<style>
+  .enquiry-contact { margin-block-start: .65rem; }
+</style>
+
+<script>
+  import { enquiryEmail } from '../data/contact';
+  import { playCue } from '../scripts/interaction-sound';
+  for (const draft of document.querySelectorAll<HTMLFormElement>('[data-draft]')) {
+    const output = draft.parentElement?.querySelector<HTMLElement>('[data-draft-output]');
+    const textarea = output?.querySelector('textarea');
+    const button = output?.querySelector<HTMLButtonElement>('[data-copy]');
+    const status = output?.querySelector('[role=status]');
+    const mailto = output?.querySelector<HTMLAnchorElement>('[data-mailto]');
+    if (!output || !textarea || !button || !status || !mailto) continue;
+    draft.addEventListener('submit', event => {
+      event.preventDefault();
+      const fields = new FormData(draft);
+      const subject = output.dataset.subject ?? '';
+      const message = [...fields.entries()].map(([label, value]) => label + ': ' + String(value).trim()).join('\r\n\r\n');
+      textarea.value = enquiryEmail + '\n' + subject + '\n\n' + message;
+      mailto.href = 'mailto:' + enquiryEmail + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message);
+      void playCue('draft', true);
+      status.textContent = '';
+      output.hidden = false;
+      textarea.focus();
+    });
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(textarea.value);
+        status.textContent = button.dataset.success ?? '';
+      } catch {
+        textarea.select();
+        status.textContent = button.dataset.manual ?? '';
+      }
+    });
+    draft.hidden = false;
+  }
+</script>

@@ -1,0 +1,48 @@
+<div class="sculpture" aria-hidden="true">
+  <img src="/sculpture.webp" alt="" width="800" height="800" fetchpriority="high" />
+  <canvas></canvas>
+</div>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('.sculpture');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const viewport = window.matchMedia('(min-width: 768px) and (pointer: fine)');
+  let started = false;
+  if (stage) stage.dataset.scenePolicy = motion.matches ? "reduced-motion" : viewport.matches ? "eligible" : "static-device";
+
+  async function loadSculpture() {
+    if (!stage || started || motion.matches || !viewport.matches) return;
+    started = true;
+    try {
+      const { mountSculpture } = await import('../scripts/sculpture');
+      if (viewport.matches && !motion.matches) {
+        mountSculpture(stage, motion);
+      } else {
+        started = false;
+      }
+    } catch {
+      stage.dataset.scenePolicy = 'initialization-failed';
+    }
+  }
+
+  if (stage) {
+    const ready = () => {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) void loadSculpture();
+      });
+      observer.observe(stage);
+      const resumeIfVisible = () => {
+        const bounds = stage.getBoundingClientRect();
+        if (bounds.bottom > 0 && bounds.top < innerHeight) void loadSculpture();
+      };
+      const policyChanged = () => {
+        stage.dataset.scenePolicy = motion.matches ? 'reduced-motion' : viewport.matches ? 'eligible' : 'static-device';
+        resumeIfVisible();
+      };
+      motion.addEventListener('change', policyChanged);
+      viewport.addEventListener('change', policyChanged);
+    };
+    if (document.readyState === 'complete') ready();
+    else window.addEventListener('load', ready, { once: true });
+  }
+</script>

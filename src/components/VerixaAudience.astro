@@ -1,0 +1,23 @@
+---
+import { partnerCopy } from '../i18n/partner';
+import type { Locale } from '../i18n/routes';
+interface Props { locale: Locale }
+const copy = partnerCopy[Astro.props.locale];
+const icons = ['▤','◉','◇'];
+---
+<section class="verixa-audience" aria-labelledby="verixa-audience-title" data-tabs data-reveal>
+  <h3 id="verixa-audience-title">{copy.audience}</h3>
+  <div class="audience-tabs" role="tablist" aria-labelledby="verixa-audience-title">
+    {copy.perspectives.map(({ label },i)=><button type="button" role="tab" id={'audience-tab-'+i}
+      aria-controls={'audience-panel-'+i} aria-selected={i===0} tabindex={i===0?0:-1} data-cue="verixa">
+      <span aria-hidden="true">{icons[i]}</span>{label}
+    </button>)}
+  </div>
+  {copy.perspectives.map(({ title, points },i)=>
+    <div class="audience-panel" role="tabpanel" id={'audience-panel-'+i} aria-labelledby={'audience-tab-'+i} hidden={i!==0} tabindex="0">
+      <h4>{title}</h4><ul>{points.map(point=><li>{point}</li>)}</ul>
+    </div>)}
+</section>
+<script>
+  import '../scripts/product-tabs';
+</script>

@@ -1,0 +1,23 @@
+---
+import { pageUrl } from '../i18n/routes';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Page unavailable — MONISH MS</title>
+    <link rel="icon" href="/obsidian-icon.png" />
+  </head>
+  <body>
+    <main>
+      <h1>Page unavailable</h1>
+      <p lang="kn">ಪುಟ ಲಭ್ಯವಿಲ್ಲ</p>
+      <nav>
+        <a href={pageUrl('en', 'home')}>English homepage</a>
+        <a href={pageUrl('kn', 'home')} lang="kn">ಕನ್ನಡ ಮುಖಪುಟ</a>
+      </nav>
+    </main>
+  </body>
+</html>

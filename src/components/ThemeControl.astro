@@ -1,0 +1,61 @@
+---
+import type { Locale } from '../i18n/routes';
+interface Props { locale: Locale }
+const labels = Astro.props.locale === 'en'
+  ? { light: 'Use light theme', dark: 'Use dark theme' }
+  : { light: 'ತಿಳಿ ವಿನ್ಯಾಸ ಬಳಸಿ', dark: 'ಗಾಢ ವಿನ್ಯಾಸ ಬಳಸಿ' };
+---
+<theme-control hidden data-light={labels.light} data-dark={labels.dark}>
+  <button type="button" aria-label={labels.dark}>
+    <svg data-icon="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>
+    </svg>
+    <svg data-icon="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <path d="M20.7 15.3A9 9 0 0 1 8.7 3.3 9 9 0 1 0 20.7 15.3Z"/>
+    </svg>
+  </button>
+</theme-control>
+
+<style>
+  button { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+  button:hover { color: var(--color-accent); }
+  svg { width: 18px; height: 18px; }
+  [data-next="light"] [data-icon="moon"], [data-next="dark"] [data-icon="sun"] { display: none; }
+</style>
+
+<script>
+  const device = matchMedia('(prefers-color-scheme: dark)');
+  const root = document.documentElement;
+  const controls = document.querySelectorAll<HTMLElement>('theme-control');
+  function effectiveDark() {
+    return root.dataset.theme ? root.dataset.theme === 'dark' : device.matches;
+  }
+  function sync() {
+    for (const control of controls) {
+      const button = control.querySelector('button');
+      const next = effectiveDark() ? 'light' : 'dark';
+      const label = control.dataset[next];
+      if (!button || !label) continue;
+      button.dataset.next = next;
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      control.hidden = false;
+    }
+  }
+  for (const control of controls) {
+    control.querySelector('button')?.addEventListener('click', () => {
+      const next = effectiveDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('mg-theme', next); } catch { /* Current page still updates. */ }
+      sync();
+    });
+  }
+  device.addEventListener('change', sync);
+  window.addEventListener('storage', (event) => {
+    if (event.key !== 'mg-theme') return;
+    if (event.newValue === 'light' || event.newValue === 'dark') root.dataset.theme = event.newValue;
+    else delete root.dataset.theme;
+    sync();
+  });
+  sync();
+</script>

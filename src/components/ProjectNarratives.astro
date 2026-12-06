@@ -1,0 +1,91 @@
+---
+import DocmintWorkflow from './DocmintWorkflow.astro';
+import VerixaAudience from './VerixaAudience.astro';
+import { docmintCopy } from '../i18n/docmint';
+import { partnerCopy } from '../i18n/partner';
+import ProjectFeature from './ProjectFeature.astro';
+import { homeCopy } from '../i18n/home';
+import { revision } from '../i18n/revision';
+import type { Locale } from '../i18n/routes';
+interface Props { locale: Locale; project?: "verixa" | "docmint"; heading?: "h2" | "h3" }
+const { locale, project, heading } = Astro.props;
+const copy = homeCopy[locale];
+const content = revision[locale];
+const brand = partnerCopy[locale];
+const dm = docmintCopy[locale];
+const sample = locale === 'en'
+  ? ['Hardware and device health', 'Condition and warranty notes', 'Digital report and QR verification', 'Authorized remote evidence']
+  : ['ಹಾರ್ಡ್‌ವೇರ್ ಮತ್ತು ಸಾಧನದ ಸ್ಥಿತಿ', 'ಸ್ಥಿತಿ ಮತ್ತು ವಾರಂಟಿ ಟಿಪ್ಪಣಿಗಳು', 'ಡಿಜಿಟಲ್ ವರದಿ ಮತ್ತು ಕ್ಯೂಆರ್ ಪರಿಶೀಲನೆ', 'ಅನುಮತಿಯ ದೂರಸ್ಥ ಸಾಕ್ಷ್ಯ'];
+const empty = locale === 'en' ? 'Select sections to preview the report.' : 'ವರದಿಯ ಮುನ್ನೋಟಕ್ಕೆ ವಿಭಾಗಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
+const report = locale === 'en' ? 'Sample report' : 'ಮಾದರಿ ವರದಿ';
+const context = locale === 'en'
+  ? 'Condition is hard to compare across refurbished listings. The concept links repeatable inspection, seller transparency and retail operations in one workflow.'
+  : 'ನವೀಕರಿಸಿದ ಸಾಧನಗಳ ಪಟ್ಟಿಗಳಲ್ಲಿ ಸ್ಥಿತಿಯನ್ನು ಹೋಲಿಸುವುದು ಕಷ್ಟ. ಈ ಪರಿಕಲ್ಪನೆ ತಪಾಸಣೆ, ಮಾರಾಟಗಾರರ ಪಾರದರ್ಶಕತೆ ಮತ್ತು ಚಿಲ್ಲರೆ ಕಾರ್ಯಾಚರಣೆಯನ್ನು ಒಂದೇ ವಿಧಾನದಲ್ಲಿ ಜೋಡಿಸುತ್ತದೆ.';
+---
+<div class="project-narratives">
+  {project !== "docmint" && <section class="case-study case-verixa" aria-label="VERIXA Intelligence">
+    <ProjectFeature name="VERIXA Intelligence" design="verixa" {locale} {heading} description={brand.verixaMission} status={copy.projectStatus} />
+    <div class="case-content" data-reveal>
+      <p>{context}</p>
+      <p class="eyebrow">{content.roadmap}</p>
+      {content.verixa.map(({ title, body }, index) => (
+        <details class="case-disclosure" open={index === 0}><summary>{title}</summary><p>{body}</p></details>
+      ))}
+    </div>
+    <div class="report-assembly" data-report data-reveal>
+      <div>
+        <p class="eyebrow">{content.frame}</p>
+        <h3>{content.assembly}</h3>
+        <fieldset aria-label={content.add}>
+          {sample.map((label) => <label><input type="checkbox" value={label} />{label}</label>)}
+        </fieldset>
+        <button type="button" data-clear hidden>{content.reset}</button>
+      </div>
+      <div class="report-preview">
+        <p class="eyebrow">{report}</p>
+        <p data-report-empty>{empty}</p>
+        <ul data-report-items aria-live="polite"></ul>
+      </div>
+    </div>
+    <VerixaAudience {locale} />
+  </section>}
+  {project !== "verixa" && <section class="case-study case-docmint" aria-label="DOCMINT">
+    <ProjectFeature name="DOCMINT" design="docmint" {locale} {heading} description={brand.docmintMission} status={copy.projectStatus} />
+    <div class="case-content" data-reveal>
+      <p class="eyebrow">{content.roadmap}</p>
+      {dm.capabilities.map(([title, description]) => <details class="case-disclosure"><summary>{title}</summary><p>{description}</p></details>)}
+      <details class="case-disclosure">
+        <summary>{dm.modulesTitle}</summary>
+        <ul class="docmint-modules">{dm.modules.map(module => <li>{module}</li>)}</ul>
+      </details>
+    </div>
+    <DocmintWorkflow {locale} />
+  </section>}
+</div>
+<script>
+  for (const report of document.querySelectorAll<HTMLElement>('[data-report]')) {
+    const list = report.querySelector('[data-report-items]');
+    const empty = report.querySelector<HTMLElement>('[data-report-empty]');
+    const clear = report.querySelector<HTMLButtonElement>('[data-clear]');
+    const entries = [...report.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+    if (!list || !empty || !clear) continue;
+    const render = () => {
+      const selected = entries.filter(input => input.checked);
+      list.replaceChildren(...selected.map(input => {
+        const row = document.createElement('li');
+        row.textContent = input.value;
+        return row;
+      }));
+      empty.hidden = selected.length > 0;
+      clear.disabled = selected.length === 0;
+    };
+    report.addEventListener('change', render);
+    clear.addEventListener('click', () => {
+      entries.forEach(input => { input.checked = false; });
+      render();
+      entries[0]?.focus();
+    });
+    clear.hidden = false;
+    render();
+  }
+</script>

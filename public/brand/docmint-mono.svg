@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="705 164 382 332" aria-hidden="true"><defs><linearGradient id="docmint-block" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#222"/><stop offset=".50" stop-color="#222"/><stop offset="1" stop-color="#222"/></linearGradient><linearGradient id="docmint-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#535353"/><stop offset=".50" stop-color="#535353"/><stop offset="1" stop-color="#535353"/></linearGradient></defs>
+<g class="mark-piece mark-a"><path fill="url(#docmint-block)" d="M742 165h107v70h24v63h-95v-61h-36Z"/></g>
+<g class="mark-piece mark-b"><path fill="url(#docmint-block)" d="M706 296h103v69H706Z"/></g>
+<g class="mark-piece mark-c"><path fill="url(#docmint-block)" d="M778 365h96v61h-64v66H706v-69h72Z"/></g>
+<g class="mark-core"><path fill="url(#docmint-gold)" d="M873 165h47c91 0 165 73 165 164s-73 165-165 165h-54v-62h46c57 0 101-46 101-102 0-52-42-95-94-95h-46Z"/></g>
+</svg>

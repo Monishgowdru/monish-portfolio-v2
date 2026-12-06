@@ -1,0 +1,245 @@
+---
+import { messages } from '../i18n/messages';
+import { homeCopy } from '../i18n/home';
+import { pageUrl, type Locale, type PageId } from '../i18n/routes';
+import LanguageControl from './LanguageControl.astro';
+import ThemeControl from './ThemeControl.astro';
+
+interface Props { locale: Locale; page: PageId }
+const { locale, page } = Astro.props;
+const copy = homeCopy[locale];
+const links = [
+  ['work', copy.work], ['services', copy.services], ['process', copy.process], ['about', copy.about], ['contact', copy.contact],
+] as const;
+const destination = (id: 'work' | 'services' | 'process' | 'about' | 'contact') =>
+  page === 'home' ? '#' + id : pageUrl(locale, id);
+const current = (id: 'work' | 'services' | 'process' | 'about' | 'contact') =>
+  page === id ? 'page' : id === 'work' && (page === 'verixa' || page === 'docmint') ? 'location' : undefined;
+---
+<header class="masthead">
+  <div class="masthead-panel">
+  <div class="site-container masthead-inner">
+    <a class="wordmark" lang="en" href={pageUrl(locale, 'home')} aria-current={page === 'home' ? 'page' : undefined}>{messages[locale].name}</a>
+    <nav class="desktop-leading" aria-label={messages[locale].navigation}>
+      {links.map(([id, label]) => (
+        <a class:list={[id === 'contact' && 'nav-contact']} href={destination(id)} aria-current={current(id)} data-section={id}>{label}</a>
+      ))}
+    </nav>
+    <div class="desktop-trailing">
+      <LanguageControl {locale} {page} />
+      <ThemeControl {locale} />
+    </div>
+    <a class="tablet-contact nav-contact" href={destination("contact")} aria-current={current("contact")} data-section="contact">{copy.contact}</a>
+    <details class="mobile-menu">
+      <summary>{copy.menu}<span aria-hidden="true">+</span></summary>
+      <nav aria-label={messages[locale].navigation}>
+        {links.map(([id, label]) => (
+          <a class:list={[id === 'contact' && 'nav-contact']} href={destination(id)} aria-current={current(id)} data-section={id}>{label}</a>
+        ))}
+        <div class="mobile-preferences"><LanguageControl {locale} {page} /><ThemeControl {locale} /></div>
+      </nav>
+    </details>
+    <span class="masthead-indicator" aria-hidden="true"></span>
+  </div>
+  </div>
+</header>
+
+<style>
+  :global(html:has(.masthead)) {
+    --header-height: 67px;
+    scroll-padding-top: calc(var(--header-height) + 12px);
+  }
+  :global(body:has(> .masthead)) { padding-block-start: var(--header-height); }
+
+  header.masthead {
+    --header-transition: 320ms cubic-bezier(.22, 1, .36, 1);
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 5;
+    height: var(--header-height);
+    box-sizing: border-box;
+    background: var(--color-surface);
+    border-block-end: 1px solid color-mix(in srgb, var(--champagne) 60%, var(--color-border));
+  }
+  .masthead-panel { position: relative; }
+  header .masthead-inner {
+    min-height: 0;
+    height: calc(var(--header-height) - 1px);
+  }
+  header .masthead-inner > .wordmark {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    text-align: start;
+    white-space: nowrap;
+  }
+  header a[data-section] {
+    transition: color var(--motion-fast);
+  }
+  header a[data-section]:hover,
+  header a[data-section][aria-current] { color: var(--color-accent); }
+  .masthead a[data-section]:hover { text-decoration: none; }
+  .masthead-indicator { display: none; }
+  .mobile-menu nav::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-start: .45rem;
+    width: 2px;
+    height: 22px;
+    background: var(--color-accent);
+    opacity: var(--mobile-indicator-opacity, 0);
+    transform: translate3d(0, var(--mobile-indicator-y, 0px), 0);
+    transition: transform var(--header-transition), opacity var(--header-transition);
+    pointer-events: none;
+  }
+  .mobile-menu a[data-section][aria-current],
+  .tablet-contact[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: .32em;
+  }
+
+  @media (min-width: 992px) {
+    :global(html:has(.masthead)) { --header-height: 73px; }
+    header .masthead-inner { grid-template-columns: auto minmax(0, 1fr) auto; }
+    header .desktop-leading {
+      justify-content: center;
+      gap: clamp(1rem, 2vw, 2rem);
+    }
+    .masthead-indicator {
+      position: absolute;
+      bottom: 4px;
+      left: 0;
+      display: block;
+      height: 2px;
+      width: 1px;
+      transform-origin: left center;
+      transform: translate3d(var(--indicator-x, 0px), 0, 0) scaleX(var(--indicator-width, 1));
+      opacity: var(--indicator-opacity, 0);
+      background: var(--color-accent);
+      pointer-events: none;
+      transition: transform var(--header-transition), opacity var(--header-transition);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has(.masthead)) { scroll-behavior: smooth; }
+    header a[data-section] { transition: color var(--motion-fast), transform var(--motion-fast); }
+    header a[data-section]:hover { transform: translateY(-1px); }
+    header a[data-section]:active { transform: translateY(1px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    header.masthead { --header-transition: 0ms; }
+  }
+</style>
+
+<script>
+  const masthead = document.querySelector<HTMLElement>('.masthead');
+  const inner = masthead?.querySelector<HTMLElement>('.masthead-inner');
+  if (masthead && inner) {
+    const links = [...masthead.querySelectorAll<HTMLAnchorElement>('a[data-section]')];
+    const desktopLinks = [...masthead.querySelectorAll<HTMLAnchorElement>('.desktop-leading a[data-section]')];
+    const sections = [...new Set(links
+      .filter(link => link.hash && link.pathname === location.pathname)
+      .map(link => document.getElementById(link.hash.slice(1)))
+      .filter((section): section is HTMLElement => section !== null))]
+      .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+    const menu = masthead.querySelector<HTMLDetailsElement>('.mobile-menu');
+    const sectionStops: { id: string; y: number }[] = [];
+    const desktopStops = new Map<string, { x: number; width: number }>();
+    const mobileStops = new Map<string, number>();
+    const pageSection = links.find(link => link.hasAttribute('aria-current'))?.dataset.section;
+    let active: string | undefined;
+    let bottom = Infinity;
+    let scrollFrame = 0;
+    let measureFrame = 0;
+
+    const paint = (id: string | undefined) => {
+      const desktop = id ? desktopStops.get(id) : undefined;
+      const mobile = id ? mobileStops.get(id) : undefined;
+      inner.style.setProperty('--indicator-opacity', desktop ? '1' : '0');
+      inner.style.setProperty('--mobile-indicator-opacity', mobile === undefined ? '0' : '1');
+      if (desktop) {
+        inner.style.setProperty('--indicator-x', desktop.x + 'px');
+        inner.style.setProperty('--indicator-width', String(desktop.width));
+      }
+      if (mobile !== undefined) inner.style.setProperty('--mobile-indicator-y', mobile + 'px');
+    };
+
+    function updateActive() {
+      scrollFrame = 0;
+      const y = window.scrollY;
+      const atEnd = y > 0 && y >= bottom - 2;
+      const id = sectionStops.length
+        ? (atEnd ? sectionStops.at(-1)?.id : sectionStops.findLast(stop => stop.y <= y)?.id)
+        : pageSection;
+      if (id === active) return;
+      active = id;
+      if (sections.length) {
+        for (const link of links) {
+          if (link.dataset.section === id) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+      paint(id);
+    }
+
+    const measure = () => {
+      measureFrame = 0;
+      const y = window.scrollY;
+      const offset = masthead.offsetHeight + 14;
+      const containerLeft = inner.getBoundingClientRect().left;
+      sectionStops.splice(0, sectionStops.length, ...sections.map(section => ({
+        id: section.id, y: section.getBoundingClientRect().top + y - offset,
+      })));
+      bottom = document.documentElement.scrollHeight - innerHeight;
+      desktopStops.clear();
+      for (const link of desktopLinks) {
+        const rect = link.getBoundingClientRect();
+        if (link.dataset.section && rect.width) desktopStops.set(link.dataset.section, {
+          x: rect.left - containerLeft, width: rect.width,
+        });
+      }
+      mobileStops.clear();
+      const panel = menu?.open ? menu.querySelector('nav') : null;
+      if (panel) {
+        const start = panel.getBoundingClientRect().top;
+        for (const link of panel.querySelectorAll<HTMLAnchorElement>('a[data-section]')) {
+          if (!link.dataset.section) continue;
+          const rect = link.getBoundingClientRect();
+          mobileStops.set(link.dataset.section, rect.top - start + (rect.height - 22) / 2);
+        }
+      }
+      updateActive();
+      paint(active);
+    };
+
+    const requestMeasure = () => { if (!measureFrame) measureFrame = requestAnimationFrame(measure); };
+    if (sections.length) window.addEventListener('scroll', () => {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(updateActive);
+    }, { passive: true });
+    window.addEventListener('resize', requestMeasure);
+    window.addEventListener('pageshow', requestMeasure);
+    menu?.addEventListener('toggle', requestMeasure);
+    void document.fonts.ready.then(requestMeasure);
+    const observer = new ResizeObserver(requestMeasure);
+    observer.observe(inner);
+    for (const section of sections) observer.observe(section);
+    measure();
+  }
+
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>('.mobile-menu')) {
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+    for (const link of menu.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
+      link.addEventListener('click', (event) => {
+        const target = document.getElementById(link.hash.slice(1));
+        if (!target || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        menu.open = false;
+        target.focus({ preventScroll: true });
+      });
+    }
+  }
+</script>

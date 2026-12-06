@@ -1,0 +1,41 @@
+---
+import { homeCopy } from '../i18n/home';
+import { revision } from '../i18n/revision';
+import { messages } from '../i18n/messages';
+import type { Locale } from '../i18n/routes';
+import HeroSculpture from './HeroSculpture.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const copy = homeCopy[locale];
+---
+<section class="home-hero" aria-labelledby="hero-title">
+  <div class="site-container hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow hero-role" data-entrance>{messages[locale].role}</p>
+      <h1 id="hero-title">
+        <span class="hero-mask"><span data-entrance>{copy.heroLead}</span></span>
+        <span class="hero-mask"><em data-entrance>{copy.heroEmphasis}</em></span>
+      </h1>
+      <p class="hero-description" data-entrance>{copy.description}</p>
+      <div class="hero-actions" data-entrance>
+        <a class="action action-primary" href="#contact">{copy.contact}<span aria-hidden="true">↗</span></a>
+        <a class="action action-secondary" href="#work">{copy.workAction}<span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <HeroSculpture />
+    <div class="hero-meta">
+      <p class="eyebrow">{copy.location}</p>
+      <button type="button" class="sound-control" aria-pressed="false" data-sound data-start-hint={locale === "en" ? "Sound is enabled. Interact with the page to activate playback." : "ಧ್ವನಿ ಸಕ್ರಿಯವಾಗಿದೆ. ಪ್ಲೇಬ್ಯಾಕ್‌ಗಾಗಿ ಪುಟದೊಂದಿಗೆ ಸಂವಹನ ಮಾಡಿ."} hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+          <path d="M3 9v6h4l5 4V5L7 9H3Zm13-.5a5 5 0 0 1 0 7m2.5-9.5a8.5 8.5 0 0 1 0 12"/>
+        </svg>
+        {revision[locale].sound}
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/interaction-sound';
+</script>

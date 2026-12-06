@@ -1,0 +1,21 @@
+---
+import ProductBrand from "./ProductBrand.astro";
+import type { Locale } from "../i18n/routes";
+interface Props {
+  name: string;
+  locale: Locale;
+  heading?: "h2" | "h3";
+  design: 'verixa' | 'docmint';
+  description: string;
+  status: string;
+}
+const { name, design, description, status, locale, heading: Heading = "h3" } = Astro.props;
+---
+<article class="project-feature" data-reveal>
+  <ProductBrand brand={design} {locale} />
+  <div class="project-caption">
+    <Heading class="project-name" lang="en">{name}</Heading>
+    <p class="project-status">{status}</p>
+  </div>
+  <p class="muted">{description}</p>
+</article>

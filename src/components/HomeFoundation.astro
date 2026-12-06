@@ -1,0 +1,149 @@
+---
+import { homeCopy } from '../i18n/home';
+import { messages } from '../i18n/messages';
+import { pageUrl, type Locale, type PageId } from '../i18n/routes';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PartnerNetwork from './PartnerNetwork.astro';
+import { partnerCopy } from '../i18n/partner';
+import ContactLink from './ContactLink.astro';
+import HomeHero from './HomeHero.astro';
+import ProjectNarratives from './ProjectNarratives.astro';
+import EnquiryDraft from './EnquiryDraft.astro';
+import { revision } from '../i18n/revision';
+import '../styles/home.css';
+import '../styles/revision.css';
+import '../styles/signature.css';
+
+interface Props { locale: Locale; page?: PageId }
+const { locale, page = "home" } = Astro.props;
+const copy = homeCopy[locale];
+const rev = revision[locale];
+const partner = partnerCopy[locale];
+const { name, role } = messages[locale];
+const home = page === 'home';
+const ServiceTitle = home ? 'h3' : 'h2';
+const project = page === 'verixa' || page === 'docmint' ? page : undefined;
+const pageNames = {
+  home: name, about: copy.about, work: copy.work, contact: copy.contact,
+  services: copy.services, process: copy.process, verixa: 'VERIXA Intelligence', docmint: 'DOCMINT',
+};
+const descriptions = {
+  home: copy.description, about: copy.intro, work: copy.projects.join(' '), contact: copy.contactDetail,
+  services: rev.services.map(item => item.value).join(' '), process: rev.stages.map(item => item.output).join(' '),
+  verixa: partner.verixaMission, docmint: partner.docmintMission,
+};
+const github = 'https://github.com/Monishgowdru';
+---
+
+<BaseLayout {locale} {page} title={home ? name + ' — ' + role : pageNames[page] + ' — ' + name} description={descriptions[page]}>
+  {home && <HomeHero {locale} />}
+
+  {(home || page === "about") && <section class="section site-container split" id="about" tabindex="-1" aria-labelledby="intro-heading">
+    <div data-reveal>
+      <p class="eyebrow">{copy.about}</p>
+      {home ? <h2 id="intro-heading">{copy.introHeading}</h2> : <h1 id="intro-heading">{copy.introHeading}</h1>}
+    </div>
+    <div class="prose-copy" data-reveal>
+      <p>{copy.intro}</p>
+      <p>{partner.approach}</p>
+      <p class="muted">{partner.ambition}</p>
+    </div>
+    <PartnerNetwork {locale} heading={home ? "h3" : "h2"} />
+  </section>}
+
+  {(home || page === "work" || project) && <section class="section ruled" id="work" tabindex="-1" aria-labelledby={project ? undefined : "work-heading"}>
+    <div class="site-container">
+      <div class="section-heading" data-reveal>
+        {home ? <h2 id="work-heading">{copy.workHeading}</h2> : <h1 id="work-heading">{project ? pageNames[project] : copy.workHeading}</h1>}
+        {page === 'work' && <nav aria-label={copy.work} class="footer-links">
+          <a href={pageUrl(locale, 'verixa')}>VERIXA Intelligence</a>
+          <a href={pageUrl(locale, 'docmint')}>DOCMINT</a>
+        </nav>}
+      </div>
+      <ProjectNarratives {locale} {project} heading={home ? "h3" : "h2"} />
+    </div>
+  </section>}
+
+  {(home || page === "services") && <section class="section ruled" id="services" tabindex="-1" aria-labelledby="services-heading">
+    <div class="site-container">
+      <div class="section-heading" data-reveal>
+        <p class="eyebrow">{copy.services}</p>
+        {home ? <h2 id="services-heading">{copy.serviceHeading}</h2> : <h1 id="services-heading">{copy.serviceHeading}</h1>}
+      </div>
+      <div class="services">
+        {copy.serviceItems.map(({ title }, index) => (
+          <article data-reveal><ServiceTitle class="service-title">{title}</ServiceTitle><p class="muted">{rev.services[index].problem}</p><p>{rev.services[index].value}</p></article>
+        ))}
+        <article data-reveal><ServiceTitle class="service-title">{partner.experience}</ServiceTitle><p>{partner.experienceValue}</p></article>
+      </div>
+    </div>
+  </section>}
+
+  {(home || page === "services") && <section class="section capabilities ruled" aria-labelledby="capabilities-heading">
+    <div class="site-container split">
+      <div data-reveal>
+        <p class="eyebrow">{copy.capabilityLabel}</p>
+        <h2 id="capabilities-heading">{copy.capabilityHeading}</h2>
+      </div>
+      <ul class="capability-list">
+        {copy.capabilities.map((capability) => <li data-reveal><span aria-hidden="true">✦</span>{capability}</li>)}
+      </ul>
+    </div>
+  </section>}
+
+  {(home || page === "process") && <section class="section ruled" id="process" tabindex="-1" aria-labelledby="process-heading">
+    <div class="site-container">
+      <div class="section-heading" data-reveal>
+        <p class="eyebrow">{copy.process}</p>
+        {home ? <h2 id="process-heading">{copy.processHeading}</h2> : <h1 id="process-heading">{copy.processHeading}</h1>}
+      </div>
+      <ol class="steps revision-steps">
+        {rev.stages.map(({ title, value, output }, index) => (
+          <li data-reveal>
+            <details open={index === 0} name="project-stages">
+              <summary><span class="step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{title}</summary>
+              <dl><dt>{rev.outcome}</dt><dd>{value}</dd><dt>{rev.deliverable}</dt><dd>{output}</dd></dl>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>}
+
+  {(home || page === "contact") && <section class="section enquiry ruled" id="contact" tabindex="-1" aria-labelledby="enquiry-heading">
+    <div class="site-container split">
+      <div data-reveal>
+        <p class="eyebrow">{copy.contact}</p>
+        {home ? <h2 id="enquiry-heading">{copy.contactHeading}</h2> : <h1 id="enquiry-heading">{copy.contactHeading}</h1>}
+        <p class="muted">{copy.contactDetail}</p>
+      </div>
+      <EnquiryDraft {locale} />
+    </div>
+  </section>}
+
+  <footer class="ruled" slot="footer">
+    <div class="site-container site-footer">
+      <div>
+        <a class="wordmark" href={pageUrl(locale, 'home')}>{name}</a>
+        <p class="muted">{copy.footer}</p>
+      </div>
+      <div class="footer-links">
+        <a href={pageUrl(locale, 'work')}>{copy.work}</a>
+        <a href={pageUrl(locale, 'contact')}>{copy.contact}</a>
+        <ContactLink {locale} />
+        <a href={github}>GitHub<span aria-hidden="true"> ↗</span></a>
+      </div>
+    </div>
+  </footer>
+</BaseLayout>
+
+<script>
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!motion.matches) {
+    void import('../scripts/home-motion').then(({ animateHome }) => {
+      if (!motion.matches) animateHome();
+    }).catch(() => {
+      // The page is readable before optional motion initializes.
+    });
+  }
+</script>

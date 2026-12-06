@@ -1,0 +1,66 @@
+---
+import verixaDark from '../assets/brand/verixa-dark.svg?raw';
+import verixaLight from '../assets/brand/verixa-light.svg?raw';
+import docmintDark from '../assets/brand/docmint-dark.svg?raw';
+import docmintLight from '../assets/brand/docmint-light.svg?raw';
+import { partnerCopy } from '../i18n/partner';
+import type { Locale } from '../i18n/routes';
+interface Props { brand: 'verixa' | 'docmint'; locale: Locale }
+const { brand, locale } = Astro.props;
+const labels = partnerCopy[locale];
+const dark = brand === 'verixa' ? verixaDark : docmintDark;
+const light = (brand === 'verixa' ? verixaLight : docmintLight).replaceAll(brand + '-', brand + '-light-');
+---
+<div class:list={['brand-reveal', 'brand-' + brand]} data-brand-play data-brand={brand}>
+  <div class="brand-grid" aria-hidden="true"></div>
+  <div class="brand-mark theme-dark" set:html={dark}></div>
+  <div class="brand-mark theme-light" set:html={light}></div>
+  <div class="brand-scan" aria-hidden="true"></div>
+  <div class="brand-lockup">
+    <p lang="en">{brand === 'verixa' ? 'VERIXA' : 'DOCMINT'}</p>
+    {brand === 'verixa' && <span lang="en">INTELLIGENCE</span>}
+    <p class="brand-tagline">{brand === 'verixa' ? labels.verixaLine : labels.docmintLine}</p>
+  </div>
+  <button type="button" class="brand-replay" data-replay hidden aria-label={labels.replay} title={labels.replay}>↻</button>
+</div>
+<script>
+  import { playCue } from '../scripts/interaction-sound';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const viewed = new WeakSet<Element>();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const element = entry.target;
+      element.classList.toggle('brand-in-view', entry.isIntersecting);
+      if (entry.isIntersecting && !viewed.has(element) && !reduced.matches) {
+        viewed.add(element);
+        element.classList.add('brand-playing');
+      }
+    }
+  }, { threshold: .28 });
+  for (const root of document.querySelectorAll<HTMLElement>('[data-brand-play]')) {
+    const button = root.querySelector<HTMLButtonElement>('[data-replay]');
+    if (!button) continue;
+    const sync = () => {
+      button.hidden = reduced.matches;
+      if (reduced.matches) root.classList.remove('brand-playing');
+    };
+    sync();
+    reduced.addEventListener('change', sync);
+    observer.observe(root);
+    root.addEventListener('animationstart', event => {
+      if (event.animationName === 'brand-activation' && root.dataset.manualReplay && root.classList.contains('brand-in-view')) {
+        void playCue(root.dataset.brand === 'verixa' ? 'verixa' : 'extract');
+      }
+    });
+    root.addEventListener('animationend', event => {
+      if (event.animationName === 'brand-title') delete root.dataset.manualReplay;
+    });
+    button.addEventListener('click', () => {
+      root.dataset.manualReplay = 'true';
+      root.classList.remove('brand-playing');
+      void root.offsetWidth;
+      root.classList.add('brand-playing');
+      void playCue(root.dataset.brand + '-logo', true);
+    });
+  }
+</script>

@@ -1,0 +1,16 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import HomeFoundation from '../components/HomeFoundation.astro';
+import { locales, paths, type PageId } from '../i18n/routes';
+
+export const getStaticPaths = (() => locales.flatMap(locale =>
+  (Object.keys(paths) as PageId[]).filter(page => page !== 'home').map(page => ({
+    params: { path: (locale === 'en' ? '' : 'kn/') + paths[page] },
+    props: { locale, page },
+  }))
+)) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { locale, page } = Astro.props;
+---
+<HomeFoundation {locale} {page} />

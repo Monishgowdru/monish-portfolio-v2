@@ -1,0 +1,48 @@
+@import "tailwindcss" source(none);
+@import "./fonts.css";
+@import "./tokens.css";
+@source "../";
+
+@layer base {
+  body {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: var(--size-body) / var(--leading-body) var(--type-body);
+  }
+
+  h1 {
+    font: var(--size-display) / var(--leading-display) var(--type-display);
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+}
+
+@layer components {
+  .site-container {
+    width: min(var(--container-width), calc(100% - 2 * var(--gutter)));
+    margin-inline: auto;
+  }
+
+  .skip-link {
+    position: fixed;
+    inset-block-start: var(--space-1);
+    inset-inline-start: var(--gutter);
+    z-index: 10;
+    padding: var(--space-1);
+    background: var(--color-surface);
+  }
+
+  .skip-link:not(:focus) {
+    clip-path: inset(50%);
+  }
+}

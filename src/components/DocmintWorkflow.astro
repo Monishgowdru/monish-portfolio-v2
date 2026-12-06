@@ -1,0 +1,74 @@
+---
+import { docmintCopy } from '../i18n/docmint';
+import { inr, sample } from '../data/docmint';
+import type { Locale } from '../i18n/routes';
+interface Props { locale: Locale }
+const copy = docmintCopy[Astro.props.locale];
+const values = [sample.id, copy.supplier, ...[sample.equipment, sample.accessories, sample.taxable, sample.cgst, sample.sgst, sample.expected, sample.billed].map(inr)];
+const cues = ['capture','extract','verify','approve','analyze','gst','financials','insights'];
+const symbols = ['⌑','≡','◇','◷','▥','⊞','↗','✧'];
+const gst = [sample.gst, sample.statementGst, sample.gstDifference, sample.cgst, sample.sgst];
+const finance = [sample.revenue, sample.cogs, sample.gross, sample.expenses, sample.operating, sample.margin];
+const notes = [
+  copy.insightNotes[0] + ' · ' + inr(sample.discrepancy),
+  copy.insightNotes[1] + ' · ' + sample.margin + '%',
+  copy.insightNotes[2], copy.insightNotes[3],
+];
+---
+<section class="workflow" aria-labelledby="docmint-workflow-title" data-tabs data-workflow data-active-stage="0">
+  <header class="workflow-heading">
+    <p class="eyebrow">{copy.title}</p>
+    <h3 id="docmint-workflow-title">{copy.tagline}</h3>
+    <p class="muted">{copy.intro}</p>
+  </header>
+  <div class="workflow-tabs" role="tablist" aria-label={copy.progress}>
+    {copy.stages.map((stage,i) => (
+      <button type="button" role="tab" id={'dm-tab-'+i} aria-controls={'dm-panel-'+i} aria-selected={i===0} tabindex={i===0?0:-1} data-cue={cues[i]}>
+        <span aria-hidden="true">{String(i+1).padStart(2,'0')}</span>{stage}
+      </button>
+    ))}
+  </div>
+  <div class="workflow-panels">
+    <div class="workflow-invoice">
+      <p class="eyebrow">{copy.invoice}</p>
+      <dl>
+        {copy.invoiceFields.map((label,i) => <div style={'--i:'+i}><dt>{label}</dt><dd>{values[i]}</dd></div>)}
+      </dl>
+    </div>
+    <div class="workflow-output">
+      {copy.stageTitles.map((title,i) => (
+        <div role="tabpanel" id={'dm-panel-'+i} aria-labelledby={'dm-tab-'+i} tabindex="0" hidden={i!==0}>
+          <span class="workflow-symbol" aria-hidden="true">{symbols[i]}</span>
+          <h4>{title}</h4>
+          {i === 1 && <ul class="extracted">{[1,0,2,3,4,5,6,8].map((field,order) =>
+            <li style={'--i:'+order}><span aria-hidden="true">✓</span>{copy.invoiceFields[field]}<strong>{values[field]}</strong></li>)}</ul>}
+          {i === 2 && <>
+            <strong class="workflow-amount">{inr(sample.discrepancy)}</strong>
+            <dl class="data-rows"><div><dt>{copy.expected}</dt><dd>{inr(sample.expected)}</dd></div><div><dt>{copy.billed}</dt><dd>{inr(sample.billed)}</dd></div></dl>
+          </>}
+          {i === 3 && <p class="workflow-pending">{copy.pending} · {inr(sample.discrepancy)}</p>}
+          {i === 4 && <>
+            <dl class="data-rows">{[sample.equipmentShare,sample.accessoriesShare].map((percent,j) =>
+              <div><dt>{copy.invoiceFields[2+j]}</dt><dd>{percent}%</dd><dd class="workflow-meter" aria-hidden="true" style={'--portion:'+percent+'%'}></dd></div>)}</dl>
+            <p class="workflow-pending">{copy.leakage} · {inr(sample.discrepancy)}</p>
+          </>}
+          {i === 5 && <dl class="data-rows">{gst.map((value,j)=><div><dt>{copy.gstLabels[j]}</dt><dd>{inr(value)}</dd></div>)}</dl>}
+          {i === 6 && <dl class="data-rows">{finance.map((value,j)=><div>
+            <dt>{copy.financeLabels[j]}</dt><dd>{j===5 ? value+'%' : inr(value)}</dd>
+            {(j===0 || j===4) && <dd class="workflow-meter" aria-hidden="true" style={'--portion:'+(100*value/sample.revenue)+'%'}></dd>}
+          </div>)}</dl>}
+          {i === 7 && <dl class="insight-rows">{copy.insightLabels.map((label,j)=><div><dt>{label}</dt><dd>{notes[j]}</dd></div>)}</dl>}
+          <p class="workflow-note">{copy.descriptions[i]}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="workflow-actions">
+    <button type="button" class="action action-secondary" data-reset-stage>{copy.reset}</button>
+    <button type="button" class="action action-primary" data-next-stage data-next={copy.next} data-replay={copy.replay}>{copy.next}</button>
+  </div>
+  <p class="workflow-disclosure">{copy.disclosure}</p>
+</section>
+<script>
+  import '../scripts/product-tabs';
+</script>
