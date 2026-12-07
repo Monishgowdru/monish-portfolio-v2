@@ -14,7 +14,7 @@ for (const file of await readdir('dist', { recursive: true })) {
 
 const csp = [
   "default-src 'none'",
-  "script-src 'self' " + [...hashes].sort().join(' '),
+  "script-src 'self' https://static.cloudflareinsights.com " + [...hashes].sort().join(' '),
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",

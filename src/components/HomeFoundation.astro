@@ -135,15 +135,15 @@ const github = 'https://github.com/Monishgowdru';
       </div>
     </div>
   </footer>
-</BaseLayout>
 
-<script>
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (!motion.matches) {
-    void import('../scripts/home-motion').then(({ animateHome }) => {
-      if (!motion.matches) animateHome();
-    }).catch(() => {
-      // The page is readable before optional motion initializes.
-    });
-  }
-</script>
+  <script>
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!motion.matches) {
+      void import('../scripts/home-motion').then(({ animateHome }) => {
+        if (!motion.matches) animateHome();
+      }).catch(() => {
+        // The page is readable before optional motion initializes.
+      });
+    }
+  </script>
+</BaseLayout>

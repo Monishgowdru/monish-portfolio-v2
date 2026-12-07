@@ -31,7 +31,7 @@ const cues: Record<string, Cue> = {
 const outputLevel = .66;
 const cueGap = .23;
 
-let enabled = false;
+let enabled = true;
 let audio: AudioContext | undefined;
 let bus: GainNode | undefined;
 let nextCueAt = 0;
@@ -56,6 +56,7 @@ export async function playCue(name = 'ui', fromGesture = false) {
   if (!enabled || document.hidden) return;
   const request = generation;
   if (fromGesture && audio?.state !== 'running') {
+    if (!navigator.userActivation?.isActive) return;
     try { await unlock(); } catch { sync(); return; }
   }
   if (!enabled || request !== generation || audio?.state !== 'running' || !bus) return;
@@ -111,7 +112,7 @@ function sync() {
   }
 }
 if ('AudioContext' in window) {
-  try { enabled = localStorage.getItem(preference) === 'on'; } catch { /* Storage unavailable. */ }
+  try { enabled = localStorage.getItem(preference) !== 'off'; } catch { /* Storage unavailable. */ }
   sync();
   for (const button of controls) {
     button.hidden = false;
@@ -125,8 +126,8 @@ if ('AudioContext' in window) {
     });
   }
   window.addEventListener('storage', (event) => {
-    if (event.key !== preference) return;
-    enabled = event.newValue === 'on';
+    if (event.storageArea !== localStorage || (event.key !== preference && event.key !== null)) return;
+    enabled = event.newValue !== 'off';
     generation++;
     if (!enabled) muteCurrentCue();
     sync();

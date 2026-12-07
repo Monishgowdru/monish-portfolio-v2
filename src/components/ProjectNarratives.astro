@@ -36,7 +36,8 @@ const context = locale === 'en'
       <div>
         <p class="eyebrow">{content.frame}</p>
         <h3>{content.assembly}</h3>
-        <fieldset aria-label={content.add}>
+        <fieldset>
+          <legend class="sr-only">{content.add}</legend>
           {sample.map((label) => <label><input type="checkbox" value={label} />{label}</label>)}
         </fieldset>
         <button type="button" data-clear hidden>{content.reset}</button>
