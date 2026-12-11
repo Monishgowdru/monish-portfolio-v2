@@ -1,1 +1,1 @@
-export const enquiryEmail = 'monish.gowdru01@gmail.com';
+export const enquiryEmail = 'builtbymonish.dev@gmail.com';
