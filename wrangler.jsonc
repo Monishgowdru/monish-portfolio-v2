@@ -1,0 +1,7 @@
+{
+  "name": "monish-portfolio-v2",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./dist"
+  }
+}
