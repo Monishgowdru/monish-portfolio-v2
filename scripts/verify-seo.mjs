@@ -15,7 +15,7 @@ const htmlPaths = (await readdir('dist', { recursive: true })).filter(path => pa
 if (!htmlPaths.length) errors.push('No HTML pages generated');
 for (const path of htmlPaths) {
   const html = await read(join('dist', path));
-  const expected = origin + '/' + path.replace(/(?:^|\\)index\\.html$/, '').replace(/index\\.html$/, '').replaceAll('\\\\', '/');
+  const expected = origin + '/' + path.split('\\').join('/').replace(/index[.]html$/, '');
   if (/name=["']robots["'][^>]*noindex/i.test(html)) errors.push(path + ': noindex present');
   if (!html.includes('rel="canonical"')) errors.push(path + ': missing canonical');
   if (!html.includes('name="description"')) errors.push(path + ': missing description');
@@ -23,7 +23,7 @@ for (const path of htmlPaths) {
   if (!html.includes(expected)) errors.push(path + ': expected production URL missing');
 }
 if (errors.length) {
-  console.error('SEO verification failed:\\n' + errors.map(e => '- ' + e).join('\\n'));
+  console.error('SEO verification failed:\n' + errors.map(e => '- ' + e).join('\n'));
   process.exitCode = 1;
 } else {
   console.log('SEO verification passed for ' + htmlPaths.length + ' generated pages.');
