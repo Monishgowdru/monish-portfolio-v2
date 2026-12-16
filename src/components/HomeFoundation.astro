@@ -1,4 +1,6 @@
 ---
+import Discovery from './Discovery.astro';
+import { entries, metadata, type Detail } from '../i18n/search';
 import { homeCopy } from '../i18n/home';
 import { messages } from '../i18n/messages';
 import { pageUrl, type Locale, type PageId } from '../i18n/routes';
@@ -19,23 +21,18 @@ const { locale, page = "home" } = Astro.props;
 const copy = homeCopy[locale];
 const rev = revision[locale];
 const partner = partnerCopy[locale];
-const { name, role } = messages[locale];
+const { name } = messages[locale];
 const home = page === 'home';
 const ServiceTitle = home ? 'h3' : 'h2';
 const project = page === 'verixa' || page === 'docmint' ? page : undefined;
-const pageNames = {
-  home: name, about: copy.about, work: copy.work, contact: copy.contact,
-  services: copy.services, process: copy.process, verixa: 'VERIXA Intelligence', docmint: 'DOCMINT',
-};
-const descriptions = {
-  home: copy.description, about: copy.intro, work: copy.projects.join(' '), contact: copy.contactDetail,
-  services: rev.services.map(item => item.value).join(' '), process: rev.stages.map(item => item.output).join(' '),
-  verixa: partner.verixaMission, docmint: partner.docmintMission,
-};
+const detail = Object.hasOwn(entries[locale], page) ? entries[locale][page as Detail] : undefined;
+const [title, description] = detail
+  ? [detail.title + ' | Monish MS', detail.intro]
+  : metadata[locale][page as keyof typeof metadata.en];
 const github = 'https://github.com/Monishgowdru';
 ---
 
-<BaseLayout {locale} {page} title={home ? name + ' — ' + role : pageNames[page] + ' — ' + name} description={descriptions[page]}>
+<BaseLayout {locale} {page} {title} {description}>
   {home && <HomeHero {locale} />}
 
   {(home || page === "about") && <section class="section site-container split" id="about" tabindex="-1" aria-labelledby="intro-heading">
@@ -54,7 +51,7 @@ const github = 'https://github.com/Monishgowdru';
   {(home || page === "work" || project) && <section class="section ruled" id="work" tabindex="-1" aria-labelledby={project ? undefined : "work-heading"}>
     <div class="site-container">
       <div class="section-heading" data-reveal>
-        {home ? <h2 id="work-heading">{copy.workHeading}</h2> : <h1 id="work-heading">{project ? pageNames[project] : copy.workHeading}</h1>}
+        {home ? <h2 id="work-heading">{copy.workHeading}</h2> : <h1 id="work-heading">{project ? (project === "verixa" ? "VERIXA Intelligence" : "DOCMINT") : copy.workHeading}</h1>}
         {page === 'work' && <nav aria-label={copy.work} class="footer-links">
           <a href={pageUrl(locale, 'verixa')}>VERIXA Intelligence</a>
           <a href={pageUrl(locale, 'docmint')}>DOCMINT</a>
@@ -121,6 +118,8 @@ const github = 'https://github.com/Monishgowdru';
     </div>
   </section>}
 
+  {(detail || page === 'services' || page === 'work') && <Discovery {locale} {page} {detail} />}
+
   <footer class="ruled" slot="footer">
     <div class="site-container site-footer">
       <div>
@@ -128,6 +127,7 @@ const github = 'https://github.com/Monishgowdru';
         <p class="muted">{copy.footer}</p>
       </div>
       <div class="footer-links">
+        <a href={pageUrl(locale, 'services')}>{copy.services}</a>
         <a href={pageUrl(locale, 'work')}>{copy.work}</a>
         <a href={pageUrl(locale, 'contact')}>{copy.contact}</a>
         <ContactLink {locale} />

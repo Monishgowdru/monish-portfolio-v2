@@ -27,7 +27,7 @@ export const homeCopy = {
       'A device intelligence and retail technology platform for refurbished electronics.',
       'An AI-powered document and business intelligence platform focused on extraction, verification, automation and financial analysis.',
     ],
-    serviceHeading: 'What I can build with you.',
+    serviceHeading: 'Websites, AI automation and custom software.',
     serviceItems: [
       { title: 'Business websites', description: 'Fast, accessible websites that explain your offer clearly and give customers a direct way to enquire.' },
       { title: 'AI automation', description: 'Document and operational workflows that reduce repetitive work and give your team clear points for review.' },
