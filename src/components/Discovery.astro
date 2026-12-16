@@ -1,0 +1,64 @@
+---
+import { entries, services, stories, type Detail } from '../i18n/search';
+import { pageUrl, type Locale, type PageId } from '../i18n/routes';
+interface Props { locale: Locale; page: PageId; detail?: typeof entries.en[Detail] }
+const { locale, page, detail } = Astro.props;
+const kn = locale === 'kn';
+const items = entries[locale];
+const parent = stories.some(id => id === page) ? 'work' : 'services';
+const faq = kn ? [
+  ['ದರ ಹೇಗೆ ನಿರ್ಧರಿಸುತ್ತೀರಿ?', 'ಪುಟಗಳ ಸಂಖ್ಯೆ, ವಿಷಯ, ಚಿತ್ರಗಳು, ಭಾಷೆಗಳು ಮತ್ತು ಹೊರಗಿನ ಸೇವೆಗಳ ಸಂಪರ್ಕವನ್ನು ಆಧರಿಸಿ ಅಂದಾಜು ನೀಡುತ್ತೇನೆ.'],
+  ['ಈಗಿರುವ ಡೊಮೇನ್ ಬಳಸಬಹುದೇ?', 'ಹೌದು. ಮೊದಲು ತಾಣ ಮತ್ತು ಇಮೇಲ್‌ನ DNS ದಾಖಲೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಬದಲಾವಣೆ ಯೋಜಿಸೋಣ.'],
+  ['ಬೇರೆ ಊರಿನಿಂದ ಕೆಲಸ ಮಾಡಬಹುದೇ?', 'ಹೌದು. ನಾನು ಬೆಂಗಳೂರಿನಲ್ಲಿದ್ದು, ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ವಿನ್ಯಾಸ ಮತ್ತು ಕಾರ್ಯನಿರ್ವಹಿಸುವ ಮಾದರಿ ಹಂಚಿಕೊಳ್ಳುತ್ತೇನೆ.'],
+] : [
+  ['How do you estimate a project?', 'I look at page types, content readiness, languages, motion and integrations. Share your current URL and the one action you want visitors to take so I can scope the work.'],
+  ['Can I keep my current domain?', 'Yes. We review the existing hosting and email records before planning any DNS changes.'],
+  ['Can we work remotely?', 'Yes. I’m based in Bengaluru and work with clients worldwide through design reviews and working previews.'],
+];
+---
+<div class="site-container section ruled reading">
+  {detail ? (
+    <article>
+      <a href={pageUrl(locale,parent)}>← {parent === 'work' ? (kn ? 'ಕೆಲಸಗಳು' : 'Work') : (kn ? 'ಸೇವೆಗಳು' : 'Services')}</a>
+      <h1>{detail.title}</h1>
+      <p class="lead">{detail.intro}</p>
+      {detail.sections.map(([heading, body]) => <section><h2>{heading}</h2><p>{body}</p></section>)}
+      <div class="next">
+        <a href={pageUrl(locale,detail.related)}>{items[detail.related as Detail]?.title ?? 'DOCMINT'} →</a>
+        <a href={pageUrl(locale,'contact')}>{kn ? 'ಯೋಜನೆ ಕುರಿತು ಮಾತನಾಡೋಣ' : 'Discuss a project'} ↗</a>
+      </div>
+    </article>
+  ) : (
+    <section>
+      <h2>{page === 'work' ? (kn ? 'ಯೋಜನೆಯ ಅನುಭವ ಮತ್ತು ಲೇಖನಗಳು' : 'Case study and field notes') : (kn ? 'ಸೇವೆ ಆಯ್ಕೆ ಮಾಡಿ' : 'Explore the services')}</h2>
+      {(page === 'work' ? stories : services).map(key => (
+        <a class="entry" href={pageUrl(locale,key)}><span>{items[key].title} →</span><span>{items[key].intro}</span></a>
+      ))}
+      {page === 'services' && <section>
+        <h2>{kn ? 'ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು' : 'Before we start'}</h2>
+        {faq.map(([q,a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+        <div class="next">
+          <a href={pageUrl(locale,'guide')}>{items.guide.title} →</a>
+          <a href={pageUrl(locale,'contact')}>{kn ? 'ಸಂಪರ್ಕಿಸಿ' : 'Discuss a project'} ↗</a>
+        </div>
+      </section>}
+    </section>
+  )}
+</div>
+<style>
+  .reading { overflow-wrap: anywhere; }
+  article { max-width: 49rem; margin-inline:auto; }
+  .reading h1 { margin: 2rem 0 1rem; text-wrap:balance; }
+  .reading section section, article section { margin-top: 2.5rem; }
+  .reading article h2, .reading section section h2 { font: 600 clamp(1.5rem,3vw,2.2rem)/1.45 var(--type-display); margin:0 0 .6rem; }
+  .reading p, .entry span:last-child { color: var(--color-muted); line-height:1.85; }
+  .lead {font-size:1.16rem}
+  .entry, .next, details { border-top:1px solid var(--color-border); padding-block:1.25rem; }
+  .entry { display:grid; gap:.65rem; text-decoration:none; }
+  .entry span:first-child, summary { font-weight:600; }
+  .entry:hover span:first-child { text-decoration:underline; }
+  summary {cursor:pointer}
+  details p { margin-top:.75rem; max-width:65ch }
+  .next { display:flex; gap:1rem; flex-wrap:wrap; justify-content:space-between; margin-top:2rem; }
+  @media(min-width:48rem){.entry {grid-template-columns: 2fr 3fr;gap:2rem}}
+</style>

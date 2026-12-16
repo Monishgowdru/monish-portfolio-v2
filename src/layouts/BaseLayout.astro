@@ -18,11 +18,17 @@ const siteName = 'MONISH MS';
 const documentTitle = locale === 'kn' && (page === 'verixa' || page === 'docmint')
   ? title + ' · ಕನ್ನಡ'
   : title;
+const imageAlt = locale === 'en' ? 'Sculpture from the Monish MS portfolio' : 'Monish MS ತಾಣದ ಶಿಲ್ಪ';
 const shareImage = site && new URL('/sculpture.webp', site);
 const person = canonical && page === 'home' ? JSON.stringify({
   '@context': 'https://schema.org',
-  '@type': 'Person', name: siteName, url: canonical.href,
-  jobTitle: messages[locale].role,
+  '@graph': [
+    { '@type': 'Person', '@id': canonical.origin + '/#monish', name: 'Monish MS',
+      url: canonical.origin + '/', jobTitle: messages[locale].role,
+      sameAs: ['https://github.com/Monishgowdru'] },
+    { '@type': 'WebSite', name: 'Monish MS', url: canonical.origin + '/',
+      inLanguage: ['en', 'kn'], creator: { '@id': canonical.origin + '/#monish' } },
+  ],
 }).replaceAll('<', '\\u003c') : undefined;
 ---
 
@@ -44,6 +50,8 @@ const person = canonical && page === 'home' ? JSON.stringify({
         <meta property="og:description" content={description} />
         <meta property="og:url" content={canonical} />
         <meta property="og:image" content={shareImage} />
+        <meta property="og:image:alt" content={imageAlt} />
+        <meta name="twitter:image:alt" content={imageAlt} />
         <meta property="og:locale" content={locale === 'en' ? 'en_IN' : 'kn_IN'} />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content={documentTitle} />
