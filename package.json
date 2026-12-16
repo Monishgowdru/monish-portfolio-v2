@@ -10,7 +10,8 @@
     "build": "astro build && node scripts/static-headers.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check"
+    "check": "astro check",
+    "verify:seo": "node scripts/verify-seo.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
