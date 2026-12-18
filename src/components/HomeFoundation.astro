@@ -113,6 +113,12 @@ const github = 'https://github.com/Monishgowdru';
         <p class="eyebrow">{copy.contact}</p>
         {home ? <h2 id="enquiry-heading">{copy.contactHeading}</h2> : <h1 id="enquiry-heading">{copy.contactHeading}</h1>}
         <p class="muted">{copy.contactDetail}</p>
+        <p>
+          <a class="action action-secondary" href="https://calendly.com/builtbymonish-dev/30min" target="_blank" rel="noopener noreferrer">
+            {locale === 'en' ? 'Book a discovery call · 30 min' : 'ಪರಿಚಯದ ಕರೆ ಕಾಯ್ದಿರಿಸಿ · 30 ನಿಮಿಷ'}
+            <span aria-hidden="true">↗</span>
+          </a>
+        </p>
       </div>
       <EnquiryDraft {locale} />
     </div>
