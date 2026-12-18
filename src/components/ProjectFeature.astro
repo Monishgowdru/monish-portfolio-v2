@@ -18,4 +18,56 @@ const { name, design, description, status, locale, heading: Heading = "h3" } = A
     <p class="project-status">{status}</p>
   </div>
   <p class="muted">{description}</p>
+  {design === 'docmint' && (
+    <a class="action docmint-live" href="https://docmint-sanity-showcase.netlify.app/"
+      target="_blank" rel="noopener noreferrer">
+      {locale === 'en' ? 'Explore DOCMINT' : 'DOCMINT ಅನ್ವೇಷಿಸಿ'}
+      <span aria-hidden="true">↗</span>
+    </a>
+  )}
 </article>
+
+<style>
+  .docmint-live {
+    margin-block-start: 1rem;
+    max-width: 100%;
+    color: var(--color-accent);
+    background-color: color-mix(in srgb, var(--color-accent) 5%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .docmint-live:is(:focus-visible, :active) {
+    background-color: var(--color-accent);
+    color: var(--on-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .docmint-live:hover {
+      background-color: var(--color-accent);
+      color: var(--on-accent);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .docmint-live span { transition: transform 180ms ease-out; }
+    .docmint-live:is(:hover, :focus-visible) span { transform: translate(2px, -2px); }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .docmint-live:hover {
+      background-image: radial-gradient(70px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgb(255 255 255 / 16%), transparent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .docmint-live { transition: none; }
+  }
+</style>
+
+<script>
+  const glow = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.docmint-live')) {
+    link.addEventListener('pointermove', (event) => {
+      if (!glow.matches) return;
+      const rect = link.getBoundingClientRect();
+      link.style.setProperty('--spot-x', (event.clientX - rect.left) + 'px');
+      link.style.setProperty('--spot-y', (event.clientY - rect.top) + 'px');
+    });
+  }
+</script>
